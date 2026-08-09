@@ -21,6 +21,7 @@ The system supports secure auctions with live bidding, role-based access, wallet
 * Dockerized services with per-service Jenkins pipelines
 * AWS Parameter Store for production secrets and service URLs
 * Local development support with AWS RDS, S3, and Gemini integration
+* agile model using jira for project management and bug tracking
 
 ---
 
@@ -103,6 +104,18 @@ Browser traffic in production:
 * Docker image build and ECR push
 * EC2 deployment and rollback scripts
 
+### ## Jira Project Tracking
+
+The project was managed using Jira for:
+
+- Sprint planning
+- User stories
+- Task assignment
+- Bug tracking
+- Sprint progress
+- Team collaboration
+
+[Jira Project Board](https://ayush4u.atlassian.net/jira/software/projects/OBS/boards/34/backlog?atlOrigin=eyJpIjoiOWE5MjhkNDBmMWE0NGRlNTljMWRmZWRlZThiYThiYWQiLCJwIjoiaiJ9)
 ---
 
 # Prerequisites
@@ -180,21 +193,6 @@ The S3 bucket is intentionally kept private.
 The application does **not** disable S3 Block Public Access and does not make product images publicly readable.
 
 Instead:
-
-```text
-React
-   ↓
-API Gateway
-   ↓
-Product Service
-   ↓
-Generate pre-signed GET URL
-   ↓
-React
-   ↓
-Private S3 object
-```
-
 The Product Service generates a temporary pre-signed URL when returning product information.
 
 The pre-signed URL is **not permanently stored in the database**.
