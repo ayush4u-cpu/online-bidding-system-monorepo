@@ -14,7 +14,8 @@ The system supports secure auctions with live bidding, role-based access, wallet
 - Product and category management
 - Wallet management and trusted internal settlement
 - Order management and delivery assignment
-- AWS S3 product images
+- AWS S3 private bucket product images with secure **S3 Pre-signed GET URLs** (15-minute validity)
+- Python/FastAPI automatic product-description generation service (`ai-service` on port `8086`)
 - MySQL locally / AWS RDS in production
 - Dockerized services with per-service Jenkins pipelines
 - AWS Parameter Store for production secrets and service URLs
@@ -137,6 +138,7 @@ Default ports:
 | wallet-service | 8083 |
 | order-service | 8084 |
 | bid-service | 8085 |
+| ai-service | 8086 |
 
 All browser/API calls in local and prod should go through the **gateway** (`http://localhost:8080`), not directly to service ports.
 
@@ -157,7 +159,7 @@ Vite is configured to listen on the LAN (`host: true`) so other devices on the s
 ### 4. Stop backend
 
 ```powershell
-8080..8085 | % { Get-NetTCPConnection -LocalPort $_ -EA SilentlyContinue | Select -Expand OwningProcess -Unique | % { Stop-Process -Id $_ -Force } }
+8080..8086 | % { Get-NetTCPConnection -LocalPort $_ -EA SilentlyContinue | Select -Expand OwningProcess -Unique | % { Stop-Process -Id $_ -Force } }
 ```
 
 Then close the leftover PowerShell windows if needed.
@@ -172,6 +174,8 @@ Then close the leftover PowerShell windows if needed.
 - Admin category/product/user CRUD persisted via backend APIs
 - Local backend startup via `start-backend.ps1` + root `.env`
 - AWS deploy: Jenkins → ECR → EC2, prod profile + Parameter Store
+- Automatic product-description generation via a dedicated **Python FastAPI AI Service** on port `8086`
+- Secure **S3 Pre-signed GET URLs** (15-min expiry) for private bucket objects instead of public access
 
 Deploy architecture (hosts, CI/CD, CORS/IST fixes): [`architecture.md`](architecture.md).
 

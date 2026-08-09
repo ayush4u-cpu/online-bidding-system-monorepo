@@ -16,6 +16,11 @@ function AddProductForm({ onProductAdded }) {
   const [dragActive, setDragActive] = useState(false);
   const [categories, setCategories] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // AI Generation inputs
+  const [specifications, setSpecifications] = useState("");
+  const [condition, setCondition] = useState("New");
+  const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -164,6 +169,8 @@ function AddProductForm({ onProductAdded }) {
       setEndTime("");
       setImagePreview("");
       setImageFile(null);
+      setSpecifications("");
+      setCondition("New");
 
       if (onProductAdded) {
         onProductAdded();
@@ -173,6 +180,54 @@ function AddProductForm({ onProductAdded }) {
       toast.error(error.message || "Error connecting to server.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleGenerateAIDescription = async () => {
+    if (!name) {
+      toast.error("Please enter a product name first.");
+      return;
+    }
+    if (!category) {
+      toast.error("Please select a category first.");
+      return;
+    }
+    if (!specifications) {
+      toast.error("Please enter specifications (e.g. 12GB RAM, 256GB storage).");
+      return;
+    }
+
+    const selectedCategoryObj = categories.find(c => String(c.id) === String(category));
+    const categoryName = selectedCategoryObj ? selectedCategoryObj.name : "Product";
+
+    setIsGenerating(true);
+    try {
+      const response = await apiFetch("/products/generate-description", {
+        method: "POST",
+        body: JSON.stringify({
+          productName: name,
+          category: categoryName,
+          specifications: specifications,
+          condition: condition
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(await getResponseMessage(response, "AI description generation failed."));
+      }
+
+      const data = await response.json();
+      if (data && data.description) {
+        setDescription(data.description);
+        toast.success("AI Product Description generated successfully!");
+      } else {
+        throw new Error("No description returned by AI service.");
+      }
+    } catch (err) {
+      console.error("AI Generation failed:", err);
+      toast.error(err.message || "Unable to generate AI description. Please enter manually.");
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -230,6 +285,50 @@ function AddProductForm({ onProductAdded }) {
               />
             </div>
           </div>
+          {/* AI Description Helper Zone */}
+          <div className="row mt-2 g-3 border rounded p-3 mb-2 bg-light">
+            <div className="col-12">
+              <h6 className="fw-bold mb-2">✨ AI Description Generator</h6>
+              <div className="row g-2">
+                <div className="col-12 col-md-6">
+                  <label htmlFor="pspecs" className="form-label small text-muted">Specifications (comma separated)</label>
+                  <input
+                    type="text"
+                    id="pspecs"
+                    placeholder="e.g. 12GB RAM, 256GB storage, A19 chip, titanium body"
+                    className="form-control form-control-sm"
+                    value={specifications}
+                    onChange={(e) => setSpecifications(e.target.value)}
+                  />
+                </div>
+                <div className="col-12 col-md-3">
+                  <label htmlFor="pcondition" className="form-label small text-muted">Condition</label>
+                  <select
+                    id="pcondition"
+                    className="form-select form-select-sm"
+                    value={condition}
+                    onChange={(e) => setCondition(e.target.value)}
+                  >
+                    <option value="New">New</option>
+                    <option value="Used - Like New">Used - Like New</option>
+                    <option value="Used - Good">Used - Good</option>
+                    <option value="Refurbished">Refurbished</option>
+                  </select>
+                </div>
+                <div className="col-12 col-md-3 d-flex align-items-end">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm w-100"
+                    onClick={handleGenerateAIDescription}
+                    disabled={isGenerating}
+                  >
+                    {isGenerating ? "Generating..." : "Generate AI Description"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="row mt-1 g-3">
             <div className="col-12 col-md-6">
               <label htmlFor="pdesc" className="form-label">

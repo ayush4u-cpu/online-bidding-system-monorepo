@@ -65,6 +65,10 @@ spring:
               uri: ${BID_SERVICE_URL:http://localhost:8085}
               predicates:
                 - Path=/ws/**
+            - id: ai-service
+              uri: ${AI_SERVICE_URL:http://localhost:8086}
+              predicates:
+                - Path=/ai/**,/api/ai/**
 
 server:
   port: 8080

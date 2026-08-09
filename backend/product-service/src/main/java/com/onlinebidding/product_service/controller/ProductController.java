@@ -24,6 +24,11 @@ import com.onlinebidding.product_service.service.ProductService;
 
 import jakarta.validation.Valid;
 
+import com.onlinebidding.product_service.dto.AiDescriptionRequest;
+import com.onlinebidding.product_service.dto.AiDescriptionResponse;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.client.RestTemplate;
+
 import java.util.Objects;
 
 @RestController
@@ -31,10 +36,33 @@ import java.util.Objects;
 public class ProductController {
 
 	private final ProductService productService;
+	private final RestTemplate restTemplate;
+
+	@Value("${AI_SERVICE_URL:http://localhost:8086}")
+	private String aiServiceUrl;
 
 	@Autowired
-	public ProductController(ProductService productService) {
+	public ProductController(ProductService productService, RestTemplate restTemplate) {
 		this.productService = productService;
+		this.restTemplate = restTemplate;
+	}
+
+	@PostMapping("/generate-description")
+	public ResponseEntity<AiDescriptionResponse> generateDescription(
+			@RequestHeader(value = "X-User-Role", required = false) String role,
+			@RequestBody @Valid AiDescriptionRequest request) {
+		if (role == null || (!"SELLER".equalsIgnoreCase(role) && !"ADMIN".equalsIgnoreCase(role))) {
+			throw new AccessDeniedException("Access denied. Only registered sellers can generate description.");
+		}
+		
+		String endpoint = aiServiceUrl + "/ai/products/generate-description";
+		try {
+			AiDescriptionResponse response = restTemplate.postForObject(endpoint, request, AiDescriptionResponse.class);
+			return ResponseEntity.ok(response);
+		} catch (Exception e) {
+			// Fallback/Friendly error when internal service is down
+			throw new RuntimeException("AI Description Service is currently unavailable. Please try again later.", e);
+		}
 	}
 
 	@GetMapping
