@@ -27,7 +27,7 @@ Add Product never uploaded to S3. The UI base64-encoded the image into `imageUrl
 ### Commits
 | Date | Fork SHA (`obs/aws-deploy-changes`) | Monorepo SHA (`feature/cors-docs-architecture`) | Message |
 |------|-------------------------------------|--------------------------------------------------|---------|
-| 2026-08-09 | `7a496b0` | _(this commit)_ | Upload product images via multipart S3 endpoint |
+| 2026-08-09 | `7a496b0` | `0e07e10` | Upload product images via multipart S3 endpoint |
 
 ### Ops note (already verified on AWS)
 - Upload works; `imageUrl` is an S3 HTTPS URL.
