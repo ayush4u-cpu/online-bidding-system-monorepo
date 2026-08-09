@@ -9,9 +9,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY requirements.txt .
 
-# Install dependencies using precompiled binaries to avoid compilation overhead or failures
-RUN pip install --no-cache-dir --user -r requirements.txt --only-binary :all: || \
-    pip install --no-cache-dir --user -r requirements.txt
+# Install into a venv so runtime imports resolve reliably (avoid pip --user / HOME mismatch).
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
+    && (/opt/venv/bin/pip install --no-cache-dir -r requirements.txt --only-binary :all: \
+        || /opt/venv/bin/pip install --no-cache-dir -r requirements.txt)
 
 FROM python:3.14-slim AS runtime
 
@@ -19,12 +21,12 @@ RUN groupadd --system app && useradd --system --gid app --create-home --home-dir
 
 WORKDIR /app
 
-COPY --from=build /root/.local /home/app/.local
+COPY --from=build /opt/venv /opt/venv
 COPY app /app/app
 
-RUN chown -R app:app /app
+RUN chown -R app:app /app /opt/venv
 
-ENV PATH=/home/app/.local/bin:$PATH \
+ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     AI_PROVIDER=gemini \
     AI_MODEL=gemini-1.5-flash \
