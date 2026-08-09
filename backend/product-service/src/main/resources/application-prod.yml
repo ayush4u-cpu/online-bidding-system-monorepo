@@ -7,7 +7,7 @@ spring:
 
   datasource:
     # Shared RDS obs-db: host/port/user/pass from /obs/prod/; schema is product-specific.
-    url: jdbc:mysql://${db.host}:${db.port}/online_bidding?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    url: jdbc:mysql://${db.host}:${db.port}/bidding_product_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${db.username}
     password: ${db.password}

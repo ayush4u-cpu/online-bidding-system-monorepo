@@ -70,6 +70,10 @@ spring:
               uri: ${bid.service-url}
               predicates:
                 - Path=/ws/**
+            - id: ai-service
+              uri: ${ai.service-url:http://localhost:8086}
+              predicates:
+                - Path=/ai/**,/api/ai/**
 
 jwt:
   secret: ${jwt.secret}

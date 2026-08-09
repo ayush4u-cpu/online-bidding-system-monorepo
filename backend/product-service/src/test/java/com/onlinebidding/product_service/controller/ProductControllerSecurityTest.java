@@ -26,11 +26,14 @@ class ProductControllerSecurityTest {
     @Mock
     private ProductService productService;
 
+    @Mock
+    private org.springframework.web.client.RestTemplate restTemplate;
+
     private ProductController productController;
 
     @BeforeEach
     void setUp() {
-        productController = new ProductController(productService);
+        productController = new ProductController(productService, restTemplate);
     }
 
     @Test

@@ -83,6 +83,16 @@ $services = @(
     @{ Name = "bid-service"; Pom = "backend\bid-service\pom.xml" }
 )
 
+# Start Python AI Service on port 8086
+Write-Host "Starting ai-service (Python FastAPI)..."
+$aiServiceDir = Join-Path $repoRoot "ai-service"
+$aiCommand = "Set-Location -LiteralPath $(ConvertTo-PowerShellLiteral $aiServiceDir); .\\venv\\Scripts\\activate; uvicorn app.main:app --host 0.0.0.0 --port 8086"
+Start-Process powershell.exe `
+    -WorkingDirectory $aiServiceDir `
+    -ArgumentList @("-NoExit", "-ExecutionPolicy", "Bypass", "-Command", $aiCommand) | Out-Null
+Write-Host "Started ai-service"
+
+
 foreach ($service in $services) {
     $pomPath = Join-Path $repoRoot $service.Pom
     if (-not (Test-Path -LiteralPath $pomPath)) {
